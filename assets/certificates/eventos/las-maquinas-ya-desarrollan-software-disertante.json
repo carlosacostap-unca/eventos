@@ -1,27 +1,37 @@
 {
   "eventId": "pbvvouaofwg0cyt",
+  "modalityId": "7f802ddce72b386",
+  "eventTypeName": "Charla",
+  "event": {
+    "fin": "2026-12-09 22:00:00.000Z",
+    "id": "pbvvouaofwg0cyt",
+    "inicio": "2026-12-09 21:00:00.000Z",
+    "lugar": "Auditorio de la Facultad de Tecnología y Ciencias Aplicadas, UNCA",
+    "slug": "las-maquinas-ya-desarrollan-software",
+    "titulo": "Las máquinas ya desarrollan software, ¿y ahora qué hacemos?"
+  },
   "speaker": {
     "id": "1wli8lj9vzm8h6m",
     "nombres": "Carlos A.",
     "apellidos": "Acosta Parra"
   },
   "textos_certificado": {
-    "raisedTwoSignatureLayout": true,
     "introduction": "La Facultad de Tecnología y Ciencias Aplicadas de la Universidad Nacional de Catamarca certifica que el",
+    "locationAndDate": "llevada a cabo en la Facultad de Tecnología y Ciencias Aplicadas el día {fecha}.",
     "participant": "Mgter. Carlos A. Acosta Parra",
-    "participation": "ha participado como disertante en la charla de {horas} hora de duración:",
-    "locationAndDate": "llevada a cabo en el salón auditorio de la Facultad de Tecnología y Ciencias Aplicadas el {fecha}.",
-    "signatureLeftName": "Mgter. María Alejandra Barrera",
-    "signatureLeftRole": "Directora del Departamento de Informática",
-    "signatureLeftInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
-    "signatureLeftImage": "barrera_negro",
+    "participation": "Ha participado como disertante en la charla:",
+    "raisedTwoSignatureLayout": true,
+    "signatureCenterImage": "none",
+    "signatureCenterInstitution": "",
     "signatureCenterName": "",
     "signatureCenterRole": "",
-    "signatureCenterInstitution": "",
-    "signatureCenterImage": "none",
-    "signatureRightName": "Mgter. Natalia Edith Fernández",
-    "signatureRightRole": "Decana",
+    "signatureLeftImage": "barrera_negro",
+    "signatureLeftInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
+    "signatureLeftName": "Mgter. María Alejandra Barrera",
+    "signatureLeftRole": "Directora del Departamento de Informática",
+    "signatureRightImage": "natalia_negro",
     "signatureRightInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
-    "signatureRightImage": "natalia_negro"
+    "signatureRightName": "Mgter. Natalia Edith Fernández",
+    "signatureRightRole": "Decana"
   }
 }

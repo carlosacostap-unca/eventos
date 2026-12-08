@@ -1,0 +1,30 @@
+{
+  "eventId": "pbvvouaofwg0cyt",
+  "modalityId": "3283f9677fdd7bb",
+  "eventTypeName": "Charla",
+  "event": {
+    "fin": "2026-12-09 22:00:00.000Z",
+    "id": "pbvvouaofwg0cyt",
+    "inicio": "2026-12-09 21:00:00.000Z",
+    "lugar": "Auditorio de la Facultad de Tecnología y Ciencias Aplicadas, UNCA",
+    "slug": "las-maquinas-ya-desarrollan-software",
+    "titulo": "Las máquinas ya desarrollan software, ¿y ahora qué hacemos?"
+  },
+  "textos_certificado": {
+    "locationAndDate": "llevada a cabo en la Facultad de Tecnología y Ciencias Aplicadas el día {fecha}.",
+    "participation": "Ha participado como asistente en la charla:",
+    "showSignatureLines": false,
+    "signatureCenterImage": "barrera_negro",
+    "signatureCenterInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
+    "signatureCenterName": "Mgter. María Alejandra Barrera",
+    "signatureCenterRole": "Directora del Departamento de Informática",
+    "signatureLeftImage": "acosta_negro",
+    "signatureLeftInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
+    "signatureLeftName": "Mgter. Carlos A. Acosta Parra",
+    "signatureLeftRole": "Director del Laboratorio de Tecnologías de la Información y las Comunicaciones",
+    "signatureRightImage": "natalia_negro",
+    "signatureRightInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
+    "signatureRightName": "Mgter. Natalia Edith Fernández",
+    "signatureRightRole": "Decana"
+  }
+}
