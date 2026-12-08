@@ -6,6 +6,7 @@
     "apellidos": "Acosta Parra"
   },
   "textos_certificado": {
+    "raisedTwoSignatureLayout": true,
     "introduction": "La Facultad de Tecnología y Ciencias Aplicadas de la Universidad Nacional de Catamarca certifica que el",
     "participant": "Mgter. Carlos A. Acosta Parra",
     "participation": "ha participado como disertante en la charla de {horas} hora de duración:",

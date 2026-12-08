@@ -2,6 +2,7 @@ import { PDFDict, PDFDocument, PDFName, PDFPage, PDFRawStream } from "pdf-lib";
 import { describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import certificateDraft from "@/assets/certificates/eventos/por-que-falla-la-tecnologia.json";
+import speakerDraft from "@/assets/certificates/eventos/las-maquinas-ya-desarrollan-software-disertante.json";
 import { resolveCertificateTexts } from "@/lib/domain/certificate-texts";
 
 import {
@@ -10,6 +11,23 @@ import {
 } from "@/lib/certificates/pdf";
 
 describe("certificados PDF", () => {
+  it("centra cada institución en su propio renglón en el diseño elevado de dos firmas", async () => {
+    const drawn = vi.spyOn(PDFPage.prototype, "drawText");
+    try {
+      await createCertificatePdf({
+        event: {
+          ...certificateDraft.event, descripcion: "Muestra", cupo: 120,
+          inscripcion_habilitada: true, estado: "publicado", created: "", updated: "",
+          textos_certificado: { ...resolveCertificateTexts(speakerDraft.textos_certificado), raisedTwoSignatureLayout: true },
+        },
+        registration: { id: "muestra", nombres: "Nombre", apellidos: "Apellido" },
+      });
+      for (const [text, baseline] of [["Facultad de Tecnología y Ciencias Aplicadas", 73], ["Universidad Nacional de Catamarca", 61]] as const) {
+        const labels = drawn.mock.calls.filter(([value, style]) => value === text && style?.y === baseline);
+        expect(labels.map(([, style]) => style!.x! + style!.font!.widthOfTextAtSize(text, style!.size!) / 2)).toEqual([240, 602]);
+      }
+    } finally { drawn.mockRestore(); }
+  });
   it.each([[undefined, 3], [true, 3], [false, 0]] as const)(
     "dibuja las líneas de las tres firmas según la modalidad (%s)",
     async (showSignatureLines, expectedLines) => {

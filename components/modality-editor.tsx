@@ -65,6 +65,9 @@ export function ModalityEditor({ eventId, mode, definition }: { eventId: string;
       {texts.signatureCenterName && !mode?.plantilla_certificado && <label>
         <input type="checkbox" checked={texts.showSignatureLines !== false} onChange={(e) => setTexts({ ...texts, showSignatureLines: e.target.checked })} /> Dibujar líneas debajo de las firmas
       </label>}
+      {!texts.signatureCenterName && form.certificate === "individual" && !mode?.plantilla_certificado && <label>
+        <input type="checkbox" checked={texts.raisedTwoSignatureLayout === true} onChange={(e) => setTexts({ ...texts, raisedTwoSignatureLayout: e.target.checked })} /> Subir el lugar, la fecha y las dos firmas, y respetar el salto de línea de cada institución
+      </label>}
       {mode && <a className="text-link" target="_blank" rel="noreferrer" href={`/api/admin/eventos/${eventId}/certificados/preview?modalidad=${mode.id}`}>Vista previa PDF de la configuración guardada</a>}
     </fieldset>
     <details><summary>Vista previa de campos adicionales</summary><ConfiguredFields fields={form.fields.map((field) => ({ ...field, required: false }))} values={preview} onChange={setPreview} /></details>

@@ -42,6 +42,7 @@ export type CertificateTextSections = z.infer<typeof certificateTextInputSchema>
 
 export const modalityCertificateSettingsSchema = certificateTextInputSchema.partial().extend({
   showSignatureLines: z.boolean().optional(),
+  raisedTwoSignatureLayout: z.boolean().optional(),
 });
 export type ModalityCertificateSettings = z.infer<typeof modalityCertificateSettingsSchema>;
 

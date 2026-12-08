@@ -6,6 +6,9 @@ import {
   StandardFonts,
   PDFName,
   PDFRawStream,
+  popGraphicsState,
+  pushGraphicsState,
+  translate,
   rgb,
   type PDFFont,
   type PDFPage,
@@ -274,6 +277,7 @@ async function drawSignatures(
   texts: CertificateTextSections,
   variables: CertificateTextVariables,
   showSignatureLines: boolean,
+  splitInstitutions = false,
 ) {
   const directory = join(process.cwd(), "assets", "certificates");
   const triple = Boolean(texts.signatureCenterName);
@@ -323,15 +327,19 @@ async function drawSignatures(
       continue;
     }
     [authority.name, authority.role, authority.institution].forEach((template, index) => {
-      const text = renderCertificateText(template, variables);
-      if (!text) return;
-      const size = Math.min(10, 10 * 300 / font.widthOfTextAtSize(text, 10));
-      page.drawText(text, {
-        x: authority.center - font.widthOfTextAtSize(text, size) / 2,
-        y: 97 - index * 12,
-        font,
-        size,
-        color: rgb(0.06, 0.06, 0.06),
+      const parts = splitInstitutions && index === 2 ? template.split(/\r?\n/) : [template];
+      const lines = [parts[0], parts.slice(1).join(" ")].map((part) => renderCertificateText(part, variables)).filter(Boolean);
+      if (!lines.length) return;
+      const width = Math.max(...lines.map((line) => font.widthOfTextAtSize(line, 10)));
+      const size = Math.min(10, 10 * 300 / width);
+      lines.forEach((text, line) => {
+        page.drawText(text, {
+          x: authority.center - font.widthOfTextAtSize(text, size) / 2,
+          y: 97 - (index + line) * 12,
+          font,
+          size,
+          color: rgb(0.06, 0.06, 0.06),
+        });
       });
     });
   }
@@ -578,6 +586,8 @@ export async function createCertificatePdf(input: {
     size: eventBlock.size,
     lineHeight: eventBlock.size * 1.18,
   });
+  const raisedLayout = !input.template && !texts.signatureCenterName && input.event.textos_certificado?.raisedTwoSignatureLayout === true;
+  if (raisedLayout) page.pushOperators(pushGraphicsState(), translate(0, height * 0.04));
   drawCenteredBlock({
     page,
     lines: locationBlock.lines,
@@ -586,7 +596,8 @@ export async function createCertificatePdf(input: {
     size: locationBlock.size,
     lineHeight: locationBlock.size * 1.18,
   });
-  if (!input.template) await drawSignatures(document, page, serif, texts, variables, showSignatureLines);
+  if (!input.template) await drawSignatures(document, page, serif, texts, variables, showSignatureLines, raisedLayout);
+  if (raisedLayout) page.pushOperators(popGraphicsState());
   page.drawText(CERTIFICATE_CODE_LABEL + " " + identifier, {
     x: width * 0.085,
     y: texts.signatureCenterName && !input.template ? 64 : height * 0.105,
