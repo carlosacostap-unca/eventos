@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { CertificateTextSections } from "@/lib/domain/certificate-texts";
+import type { ModalityCertificateSettings } from "@/lib/domain/certificate-texts";
 import { publicEventPageSchema, type PublicEventPageSettings } from "./public-event-page";
 
 export const EVENT_STATUS = ["borrador", "publicado", "finalizado"] as const;
@@ -121,7 +121,7 @@ export type EventRecord = {
   pagina_publica?: Partial<PublicEventPageSettings> | null;
   plantilla_certificado?: string;
   // Las configuraciones antiguas pueden conservar footer; el generador lo ignora.
-  textos_certificado?: Partial<CertificateTextSections> & { footer?: string };
+  textos_certificado?: ModalityCertificateSettings & { footer?: string };
   created: string;
   updated: string;
 };

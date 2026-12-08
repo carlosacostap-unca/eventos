@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { saveModalityAction, copyModalitiesAction } from "@/app/actions/modalities";
 import { initialActionState } from "@/app/actions/state";
 import { attendeeDefinition, exhibitorDefinition, fieldTypes, type FormDefinition, type ExtraField, type Modality } from "@/lib/domain/modalities";
-import { DEFAULT_CERTIFICATE_TEXTS, SIGNATURE_IMAGE_OPTIONS, type CertificateTextSections } from "@/lib/domain/certificate-texts";
+import { DEFAULT_CERTIFICATE_TEXTS, SIGNATURE_IMAGE_OPTIONS, type CertificateTextSections, type ModalityCertificateSettings } from "@/lib/domain/certificate-texts";
 import { FormMessage } from "./form-feedback";
 import { ConfiguredFields } from "./configured-fields";
 import type { Answers } from "@/lib/domain/modalities";
@@ -38,7 +38,7 @@ export function ModalityEditor({ eventId, mode, definition }: { eventId: string;
   const [registrationUntil, setRegistrationUntil] = useState(toArgentinaDateTimeLocal(mode?.inscripcion_hasta));
   const [presentationsUntil, setPresentationsUntil] = useState(toArgentinaDateTimeLocal(mode?.presentaciones_hasta));
   const [clearTemplate, setClearTemplate] = useState(false);
-  const [texts, setTexts] = useState<Partial<CertificateTextSections>>(mode?.textos_certificado ?? {});
+  const [texts, setTexts] = useState<ModalityCertificateSettings>(mode?.textos_certificado ?? {});
   const [preview, setPreview] = useState<Answers>({});
   const [state, action, pending] = useActionState(saveModalityAction.bind(null, eventId), initialActionState);
   return <form action={action} className="form-stack modality-editor">
@@ -62,6 +62,9 @@ export function ModalityEditor({ eventId, mode, definition }: { eventId: string;
       <p className="muted">En el certificado compartido figuran todos los integrantes con su DNI y función. Podés usar <code>{"{evento}"}</code>, <code>{"{fecha}"}</code>, <code>{"{lugar}"}</code>, <code>{"{participante}"}</code>, <code>{"{responsable}"}</code> e <code>{"{integrantes}"}</code> en los textos.</p>
       {form.fields.length > 0 && <div className="muted">Datos del formulario disponibles para los textos del certificado:<ul>{form.fields.map(field => <li key={field.id}>{field.label}: <code>{"{campo:" + field.id + "}"}</code></li>)}</ul></div>}
       <details><summary>Personalizar textos y firmas</summary><p className="muted">Completá el nombre de la firma central para incluir tres autoridades. Usá una imagen de firma solo si corresponde a esa persona.</p><div className="form-grid">{(Object.keys(DEFAULT_CERTIFICATE_TEXTS) as Array<keyof CertificateTextSections>).filter((key) => form.certificate !== "grupo" || !["participant", "document"].includes(key)).map((key) => <label className="field" key={key}><span>{textLabels[key]}</span>{key === "signatureLeftImage" || key === "signatureCenterImage" || key === "signatureRightImage" ? <select value={texts[key] ?? DEFAULT_CERTIFICATE_TEXTS[key]} onChange={(e) => setTexts({ ...texts, [key]: e.target.value as CertificateTextSections[typeof key] })}>{Object.entries(SIGNATURE_IMAGE_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> : <textarea value={texts[key] ?? DEFAULT_CERTIFICATE_TEXTS[key]} onChange={(e) => setTexts({ ...texts, [key]: e.target.value })} />}</label>)}</div></details>
+      {texts.signatureCenterName && !mode?.plantilla_certificado && <label>
+        <input type="checkbox" checked={texts.showSignatureLines !== false} onChange={(e) => setTexts({ ...texts, showSignatureLines: e.target.checked })} /> Dibujar líneas debajo de las firmas
+      </label>}
       {mode && <a className="text-link" target="_blank" rel="noreferrer" href={`/api/admin/eventos/${eventId}/certificados/preview?modalidad=${mode.id}`}>Vista previa PDF de la configuración guardada</a>}
     </fieldset>
     <details><summary>Vista previa de campos adicionales</summary><ConfiguredFields fields={form.fields.map((field) => ({ ...field, required: false }))} values={preview} onChange={setPreview} /></details>

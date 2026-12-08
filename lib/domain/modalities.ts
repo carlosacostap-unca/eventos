@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { normalizeDocument, registrationInputSchema, type RegistrationInput } from "./models";
-import type { CertificateTextSections } from "./certificate-texts";
+import type { ModalityCertificateSettings } from "./certificate-texts";
 
 const identifier = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/);
 const label = z.string().trim().min(1).max(160).refine((s) => !/[<>]/.test(s), "Usá texto sin HTML");
@@ -36,7 +36,7 @@ export function exhibitionTitle(definition: FormDefinition, answers: Answers = {
   const field = definition.fields.find((f) => f.id === "titulo_trabajo") ?? definition.fields.find((f) => /título|titulo/i.test(f.label));
   return field && answers[field.id] ? String(answers[field.id]) : "Exposición sin título";
 }
-export type Modality = { id: string; evento: string; codigo: string; nombre: string; orden: number; habilitada: boolean; version_publicada: string; entrega: boolean; plantilla_certificado?: string; textos_certificado?: Partial<CertificateTextSections>; legacy?: boolean; } & import("./modality-deadlines").ModalityDeadlines;
+export type Modality = { id: string; evento: string; codigo: string; nombre: string; orden: number; habilitada: boolean; version_publicada: string; entrega: boolean; plantilla_certificado?: string; textos_certificado?: ModalityCertificateSettings; legacy?: boolean; } & import("./modality-deadlines").ModalityDeadlines;
 export type FormVersion = { id: string; modalidad: string; numero: number; esquema: FormDefinition };
 export type PublicModality = { id: string; codigo?: string; nombre: string; orden: number; version: string; definition: FormDefinition; entrega: boolean; registrationClosed?: boolean } & import("./modality-deadlines").ModalityDeadlines;
 export type Exhibition = { id: string; evento: string; modalidad: string; version: string; responsable: string; respuestas?: Answers } & import("./presentations").PresentationFields;

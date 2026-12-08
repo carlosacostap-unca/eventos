@@ -273,6 +273,7 @@ async function drawSignatures(
   font: PDFFont,
   texts: CertificateTextSections,
   variables: CertificateTextVariables,
+  showSignatureLines: boolean,
 ) {
   const directory = join(process.cwd(), "assets", "certificates");
   const triple = Boolean(texts.signatureCenterName);
@@ -305,7 +306,9 @@ async function drawSignatures(
     if (triple) {
       const roleLines = fitTextBlock({ text: renderCertificateText(authority.role, variables), font, maxWidth: 218, maxLines: 3, preferredSize: 8.8, minimumSize: 8 }).lines.length;
       const institutionY = 127 - Math.max(1, roleLines) * 10.5 - 2;
-      page.drawLine({ start: { x: authority.center - 70, y: 162 }, end: { x: authority.center + 70, y: 162 }, thickness: 0.4, color: rgb(0.45, 0.45, 0.45) });
+      if (showSignatureLines) {
+        page.drawLine({ start: { x: authority.center - 70, y: 162 }, end: { x: authority.center + 70, y: 162 }, thickness: 0.4, color: rgb(0.45, 0.45, 0.45) });
+      }
       const sections = [
         { text: authority.name, y: 142, preferredSize: 10, minSize: 9, maxLines: 1 },
         { text: authority.role, y: 127, preferredSize: 8.8, minSize: 8, maxLines: 3 },
@@ -369,6 +372,7 @@ export async function createCertificatePdf(input: {
   const serifBoldItalic = await document.embedFont(StandardFonts.TimesRomanBoldItalic);
 
   const texts = resolveCertificateTexts(input.event.textos_certificado);
+  const showSignatureLines = input.event.textos_certificado?.showSignatureLines !== false;
   if (input.members?.length && input.event.textos_certificado?.participation === undefined) texts.participation = "han participado de la actividad de tipo {tipoEvento} de {horas} horas:";
   const participant = [input.registration.apellidos, input.registration.nombres]
     .map((value) => value.trim())
@@ -449,7 +453,7 @@ export async function createCertificatePdf(input: {
     }
     let y = top;
     const finishPage = async () => {
-      if (!input.template) await drawSignatures(document, page, serif, texts, variables);
+      if (!input.template) await drawSignatures(document, page, serif, texts, variables, showSignatureLines);
       page.drawText(CERTIFICATE_CODE_LABEL + " " + identifier, { x: width * 0.085, y: texts.signatureCenterName && !input.template ? 64 : height * 0.105, size: 6.5 * textScale, font: sans });
     };
     const nextPage = async () => {
@@ -582,7 +586,7 @@ export async function createCertificatePdf(input: {
     size: locationBlock.size,
     lineHeight: locationBlock.size * 1.18,
   });
-  if (!input.template) await drawSignatures(document, page, serif, texts, variables);
+  if (!input.template) await drawSignatures(document, page, serif, texts, variables, showSignatureLines);
   page.drawText(CERTIFICATE_CODE_LABEL + " " + identifier, {
     x: width * 0.085,
     y: texts.signatureCenterName && !input.template ? 64 : height * 0.105,

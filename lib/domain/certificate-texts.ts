@@ -40,6 +40,11 @@ export const certificateTextInputSchema = z.object({
 
 export type CertificateTextSections = z.infer<typeof certificateTextInputSchema>;
 
+export const modalityCertificateSettingsSchema = certificateTextInputSchema.partial().extend({
+  showSignatureLines: z.boolean().optional(),
+});
+export type ModalityCertificateSettings = z.infer<typeof modalityCertificateSettingsSchema>;
+
 export const DEFAULT_CERTIFICATE_TEXTS: CertificateTextSections = {
   institutionPrimary: "Facultad de Tecnología y Ciencias Aplicadas",
   institutionSecondary: "Universidad Nacional de Catamarca",

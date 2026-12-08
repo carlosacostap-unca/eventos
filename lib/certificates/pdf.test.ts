@@ -10,6 +10,25 @@ import {
 } from "@/lib/certificates/pdf";
 
 describe("certificados PDF", () => {
+  it.each([[undefined, 3], [true, 3], [false, 0]] as const)(
+    "dibuja las líneas de las tres firmas según la modalidad (%s)",
+    async (showSignatureLines, expectedLines) => {
+      const lines = vi.spyOn(PDFPage.prototype, "drawLine");
+      try {
+        await createCertificatePdf({
+          event: {
+            ...certificateDraft.event, descripcion: "Muestra", cupo: 120,
+            inscripcion_habilitada: true, estado: "publicado", created: "", updated: "",
+            textos_certificado: { ...resolveCertificateTexts(certificateDraft.textos_certificado), showSignatureLines },
+          },
+          registration: { id: "muestra", nombres: "Nombre", apellidos: "Apellido" },
+        });
+        expect(lines.mock.calls.filter(([line]) => line.start.y === 162 && line.end.y === 162)).toHaveLength(expectedLines);
+      } finally {
+        lines.mockRestore();
+      }
+    },
+  );
   it("compone las tres autoridades del evento sin imágenes ajenas y dentro de sus columnas", async () => {
     const drawn = vi.spyOn(PDFPage.prototype, "drawText");
     const images = vi.spyOn(PDFDocument.prototype, "embedPng");

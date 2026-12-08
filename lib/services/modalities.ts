@@ -7,7 +7,7 @@ import { attendeeDefinition, formSchema, withOptionalSecondExhibitor, SECOND_EXH
 import { recordId } from "@/lib/domain/fingerprints";
 import { DomainError } from "@/lib/domain/errors";
 import type { EventRecord } from "@/lib/domain/models";
-import { certificateTextInputSchema } from "@/lib/domain/certificate-texts";
+import { modalityCertificateSettingsSchema } from "@/lib/domain/certificate-texts";
 import { validateCertificateTemplate } from "@/lib/certificates/pdf";
 import { audit } from "./audit";
 import { withOperationLock } from "./operation-lock";
@@ -34,7 +34,7 @@ export async function publicModalities(event: EventRecord): Promise<PublicModali
   return Promise.all(modes.filter((m) => m.habilitada).map(async (m) => ({ id: m.id, codigo: m.codigo, nombre: m.nombre, orden: m.orden, version: m.version_publicada, definition: (await modalityVersion(m.version_publicada)).esquema, entrega: m.entrega, inscripcion_hasta: m.inscripcion_hasta, presentaciones_hasta: m.presentaciones_hasta, registrationClosed: deadlinePassed(m.inscripcion_hasta) })));
 }
 const deadlineInput = z.union([z.iso.datetime({ offset: true }), z.literal("")]).optional();
-const inputSchema = z.object({ id: z.string().optional(), nombre: z.string().trim().min(2).max(160), codigo: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/), orden: z.number().int().min(0).max(1000), habilitada: z.boolean(), entrega: z.boolean(), definition: formSchema, textos: certificateTextInputSchema.partial(), clearTemplate: z.boolean().optional(), inscripcion_hasta: deadlineInput, presentaciones_hasta: deadlineInput });
+const inputSchema = z.object({ id: z.string().optional(), nombre: z.string().trim().min(2).max(160), codigo: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/), orden: z.number().int().min(0).max(1000), habilitada: z.boolean(), entrega: z.boolean(), definition: formSchema, textos: modalityCertificateSettingsSchema, clearTemplate: z.boolean().optional(), inscripcion_hasta: deadlineInput, presentaciones_hasta: deadlineInput });
 export type ModalityInput = z.infer<typeof inputSchema>;
 export async function saveModality(eventId: string, raw: ModalityInput, adminId: string, template?: File) {
   const input = inputSchema.parse(raw);
