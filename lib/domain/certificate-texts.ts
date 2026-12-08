@@ -8,8 +8,8 @@ export const SIGNATURE_IMAGE_OPTIONS = {
   marcos: "Firma de Marcos Darío Aranda",
   natalia: "Firma de Natalia Fernández",
   barrera: "Firma de María Alejandra Barrera",
-  acosta: "Firma de Carlos A. Acosta Pasha",
-  acosta_negro: "Firma de Carlos A. Acosta Pasha (negro)",
+  acosta: "Firma de Carlos A. Acosta Parra",
+  acosta_negro: "Firma de Carlos A. Acosta Parra (negro)",
   barrera_negro: "Firma de María Alejandra Barrera (negro)",
   natalia_negro: "Firma de Natalia Fernández (negro)",
 } as const;

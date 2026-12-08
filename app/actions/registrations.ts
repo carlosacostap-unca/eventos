@@ -86,6 +86,8 @@ export async function toggleAttendanceAction(formData: FormData) {
   revalidatePath("/admin/eventos/" + eventId + "/acreditacion");
   revalidatePath("/admin/eventos/" + eventId + "/acreditacion/listado");
   revalidatePath("/admin/eventos/" + eventId + "/reportes");
+  revalidatePath("/admin/eventos/" + eventId + "/certificados");
+  revalidatePath("/admin/eventos/" + eventId + "/inscritos");
 }
 
 export async function createWalkInAction(
@@ -109,6 +111,8 @@ export async function createWalkInAction(
     revalidatePath("/admin/eventos/" + eventId + "/acreditacion");
     revalidatePath("/admin/eventos/" + eventId + "/acreditacion/listado");
     revalidatePath("/admin/eventos/" + eventId + "/inscritos");
+    revalidatePath("/admin/eventos/" + eventId + "/certificados");
+    revalidatePath("/admin/eventos/" + eventId + "/reportes");
     return { ok: true, message: "La persona fue agregada y acreditada." };
   } catch (error) {
     if (error instanceof DomainError) return { message: error.message };

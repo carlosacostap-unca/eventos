@@ -18,6 +18,7 @@ import { registerPublic, setAttendance, listRegistrations, updateRegistration } 
 import { updateExhibition } from "./exhibition-edit";
 import { participantCsv } from "./participant-reports";
 import { generateCertificates, listCertificateRows } from "./certificates";
+import { issueScheduledCertificates } from "./scheduled-certificates";
 import { canDownloadModalCertificate } from "./certificate-subjects";
 import { participantCertificates } from "./modal-resources";
 import type { EventRecord } from "@/lib/domain/models";
@@ -32,6 +33,7 @@ const director = { nombres: "Juan", apellidos: "Director", documento: "22222222"
 function filtered(name: string, options?: { filter?: string }) {
   const filter = options?.filter;
   return structuredClone((db[name] ?? []).filter((row) => !filter || filter.split(" || ").some((clause) => clause.split(" && ").every((term) => {
+    if (term === "acreditado = true") return row.acreditado === true;
     const match = /^(\w+) (!?=) "([^"]*)"$/.exec(term);
     if (!match) throw new Error("Filtro inesperado: " + term);
     return match[2] === "=" ? row[match[1]] === match[3] : row[match[1]] !== match[3];
@@ -55,6 +57,7 @@ beforeEach(() => {
   mocks.client = {
     filter: new PocketBase().filter,
     collection: (name: string) => ({
+      create: async (data: Row) => { (db[name] ??= []).push({ ...data, id: data.id ?? randomUUID() }); },
       getFullList: async (options: { filter?: string; expand?: string }) => filtered(name, options).map((row) => options.expand === "inscripcion" ? { ...row, expand: { inscripcion: structuredClone(db.inscripciones.find((person) => person.id === row.inscripcion)) } } : row),
       getFirstListItem: async (filter: string) => { const row = filtered(name, { filter })[0]; if (!row) throw new ClientResponseError({ status: 404 }); return row; },
       getList: async (_page: number, _size: number, options: { filter?: string }) => ({ items: filtered(name, options).slice(0, 1), totalItems: filtered(name, options).length }),
@@ -402,4 +405,46 @@ it("emite un certificado por trabajo y mantiene separados títulos, destinatario
   expect(rows.find((row) => row.certificate.id === firstCert.id)?.stale).toBe(true);
   expect(rows.find((row) => row.certificate.id === secondCert.id)?.stale).toBe(false);
   expect(await participantCsv("event", {}, true)).toContain("Mi investigación corregida");
+});
+
+it("espera al turno para emitir, reutiliza los certificados y cancela los del responsable", async () => {
+  const second = await registerPair();
+  await addAnotherWork();
+  db.inscripciones[0].acreditado = false;
+  const start = Date.now() - 1000;
+  const event = Object.assign(db.eventos[0], { inicio: new Date(start).toISOString(), fin: new Date(start + 3_600_000).toISOString() }) as unknown as EventRecord;
+  const pb = mocks.client as PocketBase;
+  await setAttendance("student", true, "staff", "event");
+  expect(mocks.pdf).not.toHaveBeenCalled();
+  await issueScheduledCertificates(pb, event, start);
+  expect(db.certificados).toHaveLength(0);
+  const nextSlot = start + 900_000;
+  await issueScheduledCertificates(pb, event, nextSlot);
+  const ids = db.certificados.map((r) => r.id);
+  expect(ids).toHaveLength(2);
+  await issueScheduledCertificates(pb, event, nextSlot);
+  expect(mocks.pdf).toHaveBeenCalledTimes(2);
+  await setAttendance(second.id, false, "staff", "event");
+  expect(db.certificados.map((r) => r.id)).toEqual(ids);
+  await setAttendance("student", false, "staff", "event");
+  expect(db.certificados).toHaveLength(0);
+  await setAttendance("student", true, "staff", "event");
+  await issueScheduledCertificates(pb, event, nextSlot + 900_000);
+  expect(db.certificados).toHaveLength(2);
+  expect(db.certificados.every((r) => !ids.includes(r.id))).toBe(true);
+});
+
+it("descarta un PDF si se revoca la acreditación mientras se prepara el lote", async () => {
+  db.modalidades_inscripcion[0].entrega = true;
+  const start = Date.now();
+  db.inscripciones[0].acreditado_en = new Date(start - 1000).toISOString();
+  const event = Object.assign(db.eventos[0], { inicio: new Date(start).toISOString(), fin: new Date(start + 3_600_000).toISOString() }) as unknown as EventRecord;
+  mocks.pdf.mockImplementationOnce(async () => {
+    await setAttendance("student", false, "staff", "event");
+    return new Uint8Array([1, 2, 3]);
+  });
+  await issueScheduledCertificates(mocks.client as PocketBase, event, start);
+  expect(mocks.pdf).toHaveBeenCalledOnce();
+  expect(db.certificados).toHaveLength(0);
+  expect(db.inscripciones[0].acreditado).toBe(false);
 });

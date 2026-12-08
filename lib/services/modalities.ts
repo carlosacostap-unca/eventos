@@ -1,4 +1,5 @@
 import "server-only";
+import type PocketBase from "pocketbase";
 import { ClientResponseError, type RecordModel } from "pocketbase";
 import { z } from "zod";
 import { createServicePocketBase } from "@/lib/pocketbase/client";
@@ -17,8 +18,8 @@ export async function listModalities(eventId: string): Promise<Modality[]> {
   try { return await pb.collection("modalidades_inscripcion").getFullList<Modality>({ filter: pb.filter("evento = {:id}", { id: eventId }), sort: "orden,nombre" }); }
   catch (error) { if (error instanceof ClientResponseError && error.status === 404) return []; throw error; }
 }
-export async function modalityVersion(id: string): Promise<FormVersion> {
-  const pb = await createServicePocketBase();
+export async function modalityVersion(id: string, client?: PocketBase): Promise<FormVersion> {
+  const pb = client ?? await createServicePocketBase();
   const record = await pb.collection("versiones_modalidad").getOne<FormVersion>(id);
   let definition = formSchema.parse(record.esquema);
   if (definition.certificate === "grupo" && !definition.roles.some((role) => role.id === SECOND_EXHIBITOR_ROLE)) {

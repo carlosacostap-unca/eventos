@@ -74,6 +74,7 @@ export default async function CertificatesPage({
       </div>
       <EventAdminNav event={event} />
 
+      {enabled && <p>Los certificados pendientes se emiten cada 15 minutos desde el inicio del evento hasta una hora después de su finalización. También podés generar un lote manualmente.</p>}
       {!enabled && (
         <div className="notice notice-error" role="status">
           Este evento no entrega certificados de asistencia. Podés cambiarlo en la{" "}
@@ -100,7 +101,7 @@ export default async function CertificatesPage({
         </div>
       ) : null}
 
-      {enabled && modes.length > 0 && <section className="panel form-stack"><h2>Certificados por modalidad</h2><p>Los certificados individuales requieren acreditación propia. Los compartidos requieren la acreditación del alumno responsable; incluyen a todos sus integrantes.</p><Link className="text-link" href={`/admin/eventos/${id}/modalidades`}>Configurar plantillas, textos y reglas por modalidad</Link><div className="actions-row">{modes.filter((m) => m.entrega).map((m) => <a className="button button-secondary" key={m.id} href={`/api/admin/eventos/${id}/certificados/preview?modalidad=${m.id}`} target="_blank" rel="noreferrer">Vista previa: {m.nombre}</a>)}</div><div className="actions-row"><form action={generateCertificatesAction.bind(null, id)}><SubmitButton pendingLabel="Generando…">Generar certificados</SubmitButton></form><form action={regenerateCertificatesAction.bind(null, id)}><SubmitButton className="button button-secondary" pendingLabel="Regenerando…">Regenerar certificados</SubmitButton></form></div><p className="muted">Generar reutiliza los archivos existentes. Regenerar reemplaza los PDFs con la configuración y los integrantes actuales.</p></section>}
+      {enabled && modes.length > 0 && <section className="panel form-stack"><h2>Certificados por modalidad</h2><p>El certificado individual requiere la acreditación del titular. El certificado compartido requiere la del responsable de la exposición. Revocar esa acreditación elimina el certificado.</p><Link className="text-link" href={`/admin/eventos/${id}/modalidades`}>Configurar plantillas, textos y reglas por modalidad</Link><div className="actions-row">{modes.filter((m) => m.entrega).map((m) => <a className="button button-secondary" key={m.id} href={`/api/admin/eventos/${id}/certificados/preview?modalidad=${m.id}`} target="_blank" rel="noreferrer">Vista previa: {m.nombre}</a>)}</div><div className="actions-row"><form action={generateCertificatesAction.bind(null, id)}><SubmitButton pendingLabel="Generando…">Generar certificados</SubmitButton></form><form action={regenerateCertificatesAction.bind(null, id)}><SubmitButton className="button button-secondary" pendingLabel="Regenerando…">Regenerar certificados</SubmitButton></form></div><p className="muted">Generar reutiliza los archivos existentes. Regenerar reemplaza los PDFs con la configuración y los integrantes actuales.</p></section>}
       {enabled && !modes.length && (
         <>
           <section className="certificate-setup">
@@ -141,8 +142,7 @@ export default async function CertificatesPage({
               <p className="eyebrow">Emisión</p>
               <h2>Generar lote</h2>
               <p>
-                Hay <strong>{accredited}</strong> personas acreditadas. Solo ellas
-                tendrán certificado disponible en el portal público.
+                Hay <strong>{accredited}</strong> personas acreditadas. Revocar una acreditación elimina el certificado de esa persona.
               </p>
               <form action={generateCertificatesAction.bind(null, id)}>
                 <SubmitButton pendingLabel="Generando certificados…">

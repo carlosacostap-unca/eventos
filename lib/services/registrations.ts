@@ -16,6 +16,7 @@ import { audit } from "@/lib/services/audit";
 import { getEventById } from "@/lib/services/events";
 import { listModalities, modalityVersion } from "./modalities";
 import { registerWithModality, eventExhibitions } from "./modal-registration";
+import { queueCertificateRemoval } from "./certificate-issuance";
 import { withOperationLock } from "./operation-lock";
 import { parseAnswers, type Answers } from "@/lib/domain/modalities";
 import { randomUUID } from "node:crypto";
@@ -244,34 +245,29 @@ export async function setAttendance(
   expectedEventId?: string,
 ): Promise<RegistrationRecord> {
   const pb = await createServicePocketBase();
-  const current = toRegistration(
-    await pb.collection("inscripciones").getOne(registrationId),
-  );
-  if (expectedEventId && current.evento !== expectedEventId) throw new DomainError("NOT_FOUND", "La inscripción no pertenece a este evento.");
-  if (current.modalidad) return withOperationLock(pb, "evento:" + current.evento, async (assertOwned) => {
-    const fresh = toRegistration(await pb.collection("inscripciones").getOne(registrationId));
-    if (fresh.acreditado === accredited) return fresh;
-    await assertOwned();
-    const updated = toRegistration(await pb.collection("inscripciones").update(registrationId, { acreditado: accredited, acreditado_en: accredited ? new Date().toISOString() : "", acreditado_por: accredited ? adminId : "" }));
+  const collection = pb.collection("inscripciones");
+  const eventId = expectedEventId ?? (await collection.getOne<RegistrationRecord>(registrationId)).evento;
+  return withOperationLock(pb, "evento:" + eventId, async (assertOwned) => {
+    const current = await collection.getOne<RegistrationRecord>(registrationId);
+    if (current.evento !== eventId) throw new DomainError("NOT_FOUND", "La inscripción no pertenece a este evento.");
+    if (accredited && current.acreditado) return current;
+    const patch = { acreditado: accredited, acreditado_en: accredited ? new Date().toISOString() : "", acreditado_por: accredited ? adminId : "" };
+    let updated = current;
+    if (accredited) {
+      await assertOwned();
+      updated = await collection.update<RegistrationRecord>(registrationId, patch);
+    } else {
+      const batch = pb.createBatch();
+      if (current.acreditado) batch.collection("inscripciones").update(registrationId, patch);
+      const removed = await queueCertificateRemoval(pb, batch, current);
+      if (!current.acreditado && !removed) return current;
+      await assertOwned();
+      await batch.send();
+      updated = await collection.getOne<RegistrationRecord>(registrationId);
+    }
     await audit({ adminId, action: accredited ? "asistencia.acreditada" : "asistencia.revocada", entity: "inscripcion", entityId: registrationId });
     return updated;
   });
-  if (current.acreditado === accredited) return current;
-
-  const updated = toRegistration(
-    await pb.collection("inscripciones").update(registrationId, {
-      acreditado: accredited,
-      acreditado_en: accredited ? new Date().toISOString() : "",
-      acreditado_por: accredited ? adminId : "",
-    }),
-  );
-  await audit({
-    adminId,
-    action: accredited ? "asistencia.acreditada" : "asistencia.revocada",
-    entity: "inscripcion",
-    entityId: registrationId,
-  });
-  return updated;
 }
 
 export async function updateRegistration(

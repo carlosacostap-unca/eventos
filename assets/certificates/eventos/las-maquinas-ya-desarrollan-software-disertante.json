@@ -1,0 +1,26 @@
+{
+  "eventId": "pbvvouaofwg0cyt",
+  "speaker": {
+    "id": "1wli8lj9vzm8h6m",
+    "nombres": "Carlos A.",
+    "apellidos": "Acosta Parra"
+  },
+  "textos_certificado": {
+    "introduction": "La Facultad de Tecnología y Ciencias Aplicadas de la Universidad Nacional de Catamarca certifica que el",
+    "participant": "Mgter. Carlos A. Acosta Parra",
+    "participation": "ha participado como disertante en la charla de {horas} hora de duración:",
+    "locationAndDate": "llevada a cabo en el salón auditorio de la Facultad de Tecnología y Ciencias Aplicadas el {fecha}.",
+    "signatureLeftName": "Mgter. María Alejandra Barrera",
+    "signatureLeftRole": "Directora del Departamento de Informática",
+    "signatureLeftInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
+    "signatureLeftImage": "barrera_negro",
+    "signatureCenterName": "",
+    "signatureCenterRole": "",
+    "signatureCenterInstitution": "",
+    "signatureCenterImage": "none",
+    "signatureRightName": "Mgter. Natalia Edith Fernández",
+    "signatureRightRole": "Decana",
+    "signatureRightInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
+    "signatureRightImage": "natalia_negro"
+  }
+}

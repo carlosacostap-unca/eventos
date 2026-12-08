@@ -105,7 +105,7 @@ El acceso administrativo está en `/iniciar-sesion`. El portal público de certi
 3. Creá un evento, asignale un tipo, indicá si es gratuito y si se entregará certificado, y dejalo como borrador o con la inscripción deshabilitada.
 4. En la pestaña Disertantes agregá personas nuevas o reutilizá perfiles ya cargados en otros eventos, incluidos sus datos y foto. Las fotos nuevas admiten JPG, PNG o WebP de hasta 5 MB. Quitar un disertante de un evento solo elimina su participación; editar su perfil actualiza todos los eventos donde participa. Revisá la página pública en /identificador-publico y, cuando corresponda, publicá el evento y habilitá la inscripción. Los enlaces antiguos /eventos/identificador-publico redirigen a la URL corta.
 5. Durante el evento, usá Acreditación para marcar asistentes o crear altas presenciales. Estas altas se acreditan de inmediato y pueden superar el cupo público.
-6. En Certificados, validá la vista previa y generá el lote. Cada asistente podrá descargar sus PDF desde `/mis-certificados` usando el mismo DNI de la inscripción.
+6. En Certificados, validá la vista previa. La aplicación emite los pendientes cada 15 minutos desde el inicio del evento hasta una hora después del cierre. También podés generar un lote manual. Cada asistente podrá descargar sus PDF desde `/mis-certificados` usando el mismo DNI de la inscripción.
 7. En Reportes, filtrá participantes y exportá CSV.
 
 ## Portal público de certificados
@@ -132,7 +132,7 @@ Creá una aplicación desde este repositorio y elegí Nixpacks. El proyecto decl
 - Health check sugerido: /
 - Réplicas iniciales: 1
 
-Cargá en Dokploy las variables de `.env.example`. PocketBase debe ser alcanzable desde el contenedor. No se requiere un proveedor de correo ni un programador externo.
+Cargá en Dokploy las variables de `.env.example`. PocketBase debe ser alcanzable desde el contenedor. El comando de inicio ejecuta el programador y Next.js en procesos independientes. La acreditación guarda la presencia y el programador emite el PDF en el siguiente turno. Al cancelar la acreditación se eliminan los certificados del titular o responsable. Fuera del horario programado sigue disponible la generación manual.
 
 Después de desplegar:
 

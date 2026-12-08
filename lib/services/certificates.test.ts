@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   find: vi.fn(), create: vi.fn(), update: vi.fn(), audit: vi.fn(), modes: vi.fn(), version: vi.fn(),
 }));
 vi.mock("@/lib/services/modalities", () => ({ listModalities: mocks.modes, modalityVersion: mocks.version }));
+vi.mock("./operation-lock", () => ({ withOperationLock: async (_pb: unknown, _key: string, run: (assert: () => Promise<void>) => Promise<unknown>) => run(async () => {}) }));
 vi.mock("@/lib/services/events", () => ({ getEventById: mocks.getEvent }));
 vi.mock("@/lib/services/event-types", () => ({ getEventTypeById: vi.fn() }));
 vi.mock("@/lib/services/registrations", () => ({ listRegistrations: mocks.registrations }));
@@ -14,6 +15,7 @@ vi.mock("@/lib/certificates/pdf", () => ({ createCertificatePdf: mocks.pdf }));
 vi.mock("@/lib/services/audit", () => ({ audit: mocks.audit }));
 vi.mock("@/lib/pocketbase/client", () => ({
   createServicePocketBase: async () => ({
+    createBatch: () => ({ collection: () => ({ create: mocks.create, update: mocks.update }), send: async () => {} }),
     filter: (_filter: string, params: unknown) => JSON.stringify(params),
     collection: () => ({ getFirstListItem: mocks.find, create: mocks.create, update: mocks.update }),
   }),
@@ -48,8 +50,8 @@ describe("emisión y regeneración de certificados", () => {
     expect(mocks.update).toHaveBeenCalledTimes(1);
     const [id, form] = mocks.update.mock.calls[0];
     expect(id).toBe("existing");
-    expect(await (form.get("archivo") as File).text()).toBe("PDF actualizado");
-    expect(form.get("generado_en")).toBeTruthy();
+    expect(await (form.archivo as File).text()).toBe("PDF actualizado");
+    expect(form.generado_en).toBeTruthy();
     expect(mocks.create).not.toHaveBeenCalled();
     expect(mocks.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "certificados.regenerados", data: { created: 0, reused: 0, regenerated: 1, eligible: 1 } }));
   });
@@ -58,9 +60,9 @@ describe("emisión y regeneración de certificados", () => {
     mocks.find.mockRejectedValue(new ClientResponseError({ status: 404 }));
     expect(await generateCertificates("event", "admin", { regenerate: true })).toEqual({ created: 1, reused: 0, regenerated: 0, eligible: 1 });
     expect(mocks.create).toHaveBeenCalledTimes(1);
-    const form = mocks.create.mock.calls[0][0] as FormData;
-    expect(form.get("id")).toMatch(/^[a-z0-9]{15}$/);
-    expect(mocks.pdf.mock.calls[0][0].certificateId).toBe(form.get("id"));
+    const form = mocks.create.mock.calls[0][0];
+    expect(form.id).toMatch(/^[a-z0-9]{15}$/);
+    expect(mocks.pdf.mock.calls[0][0].certificateId).toBe(form.id);
     expect(mocks.update).not.toHaveBeenCalled();
   });
 

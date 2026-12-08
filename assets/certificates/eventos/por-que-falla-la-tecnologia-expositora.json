@@ -7,8 +7,9 @@
     "apellidos": "Acuña"
   },
   "textos_certificado": {
+    "introduction": "La Facultad de Tecnología y Ciencias Aplicadas de la Universidad Nacional de Catamarca certifica que la",
     "participant": "Lic. Agustina Acuña",
     "document": "DNI N° {documento}",
-    "participation": "ha participado como disertante de la charla:"
+    "participation": "ha participado como disertante en la charla de {horas} hora de duración:"
   }
 }

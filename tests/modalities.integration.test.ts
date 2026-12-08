@@ -78,10 +78,13 @@ describe.skipIf(!enabled)("modalidades contra PocketBase local aislado", () => {
       await setAttendance(second.id, true, "", event.id);
       expect(await generateCertificates(event.id, "")).toMatchObject({ eligible: 1, created: 1 });
       await setAttendance(student.id, true, "", event.id);
+      await generateCertificates(event.id, "");
+      const reissued = (await listCertificateRows(event.id)).find((row) => row.registration.id === student.id)!.certificate;
+      expect(reissued.id).not.toBe(certificate.id);
       await updateRegistration(event.id, dir.id, { nombres: director.nombres, apellidos: "Corregido", documento: director.documento, email: director.email }, "");
-      await expect(getCertificateDownload(certificate.id, { registrationIds: [dir.id], certificateIds: [] })).rejects.toThrow();
+      await expect(getCertificateDownload(reissued.id, { registrationIds: [dir.id], certificateIds: [] })).rejects.toThrow();
       expect(await generateCertificates(event.id, "", { regenerate: true })).toMatchObject({ regenerated: 2 });
-      expect((await getCertificateDownload(certificate.id, { registrationIds: [dir.id], certificateIds: [] })).bytes.length).toBeGreaterThan(1000);
+      expect((await getCertificateDownload(reissued.id, { registrationIds: [dir.id], certificateIds: [] })).bytes.length).toBeGreaterThan(1000);
       // Último lugar entre modalidades: el bloqueo persistente y el índice protegen el cupo.
       const attempts = await Promise.allSettled([5, 6].map((n) => registerWithModality(event.id, { modalidad: attendee.id, version: attendee.version_publicada, operacion: randomUUID(), principal: { ...input.principal, documento: String(n).repeat(8), respuestas: {} }, integrantes: [] })));
       expect(attempts.filter((r) => r.status === "fulfilled")).toHaveLength(1);

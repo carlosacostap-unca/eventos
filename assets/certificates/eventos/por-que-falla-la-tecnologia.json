@@ -11,8 +11,9 @@
     "lugar": "Auditorio de la Facultad de Tecnología y Ciencias Aplicadas"
   },
   "textos_certificado": {
-    "participation": "ha participado como asistente a la charla:",
-    "signatureLeftName": "Mgter. Carlos A. Acosta Pasha",
+    "participation": "ha participado como asistente en la charla de {horas} hora de duración:",
+    "locationAndDate": "llevada a cabo en el salón auditorio de la Facultad de Tecnología y Ciencias Aplicadas el {fecha}.",
+    "signatureLeftName": "Mgter. Carlos A. Acosta Parra",
     "signatureLeftRole": "Director del Laboratorio de Tecnologías de la Información y las Comunicaciones",
     "signatureLeftInstitution": "Facultad de Tecnología y Ciencias Aplicadas\nUniversidad Nacional de Catamarca",
     "signatureLeftImage": "acosta_negro",

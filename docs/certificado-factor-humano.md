@@ -4,11 +4,11 @@ Evento: **¿Por qué falla la tecnología?: El factor humano en la transformaci�
 
 La propuesta conserva el diseño institucional e incorpora tres autoridades, de izquierda a derecha:
 
-1. Mgter. Carlos A. Acosta Pasha, director del Laboratorio de Tecnologías de la Información y las Comunicaciones.
+1. Mgter. Carlos A. Acosta Parra, director del Laboratorio de Tecnologías de la Información y las Comunicaciones.
 2. Mgter. María Alejandra Barrera, directora del Departamento de Informática.
 3. Mgter. Natalia Edith Fernández, decana.
 
-Las tres instituciones se identifican como Facultad de Tecnología y Ciencias Aplicadas, con Universidad Nacional de Catamarca en una línea separada. Cada institución se ubica inmediatamente debajo de su cargo, aunque no queden alineadas entre autoridades. La muestra incluye las firmas enviadas por el usuario de Carlos A. Acosta Pasha y María Alejandra Barrera, conservadas sin modificaciones en `assets/certificates/firma_acosta.png` y `assets/certificates/firma_barrera.jpeg`, y la imagen existente de Natalia. Las tres imágenes de firmas están incorporadas.
+Las tres instituciones se identifican como Facultad de Tecnología y Ciencias Aplicadas, con Universidad Nacional de Catamarca en una línea separada. Cada institución se ubica inmediatamente debajo de su cargo, aunque no queden alineadas entre autoridades. La muestra incluye las firmas enviadas por el usuario de Carlos A. Acosta Parra y María Alejandra Barrera, conservadas sin modificaciones en `assets/certificates/firma_acosta.png` y `assets/certificates/firma_barrera.jpeg`, y la imagen existente de Natalia. Las tres imágenes de firmas están incorporadas.
 
 La configuración selecciona las variantes de tinta negra. En los PNG, el PDF convierte los canales de color a negro y conserva la transparencia original; la firma de Barrera utiliza su JPEG original con tinta negra. Se usan imágenes ordinarias sin máscaras de luminosidad ni funciones de transferencia, para evitar recuadros grises en los visores. Los archivos originales se conservan. Las firmas de Carlos y María Alejandra se ubican 8 puntos más abajo que en la muestra previa.
 
@@ -20,7 +20,7 @@ El diseño institucional admite una firma central opcional y una selección expl
 
 ## Certificado de la disertante
 
-La variante `assets/certificates/eventos/por-que-falla-la-tecnologia-expositora.json` identifica a la Lic. Agustina Acuña, disertante `y5y1b7c4smhbp1l` vinculada al evento. Usa la frase «ha participado como disertante de la charla:» y conserva el diseño y las tres autoridades. La configuración de asistentes se mantiene separada.
+La variante `assets/certificates/eventos/por-que-falla-la-tecnologia-expositora.json` identifica a la Lic. Agustina Acuña, disertante `y5y1b7c4smhbp1l` vinculada al evento. Usa la frase «ha participado como disertante en la charla de 1 hora de duración:» y conserva el diseño y las tres autoridades. La configuración de asistentes se mantiene separada.
 
 La muestra se genera con `npx tsx scripts/preview-factor-humano-certificate.ts --expositora` y queda en `output/pdf/muestra-certificado-factor-humano-expositora.pdf`. Lleva una marca de pendiente de emisión; este comando de revisión no genera un código verificable ni crea registros.
 

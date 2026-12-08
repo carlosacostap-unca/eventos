@@ -10,17 +10,17 @@ export async function certificateSubject(pb: PocketBase, event: EventRecord, reg
   if (!registration.modalidad || registration.tipo_alta === "vinculada") return null;
   const mode = await pb.collection("modalidades_inscripcion").getOne<Modality>(registration.modalidad);
   if (mode.evento !== event.id || registration.evento !== event.id) return null;
-  let version = await modalityVersion(registration.version_formulario || mode.version_publicada);
+  let version = await modalityVersion(registration.version_formulario || mode.version_publicada, pb);
   let exhibition: Exhibition | undefined;
   let members: CertificateSubject["members"] = [{ person: registration, role: version.esquema.principal, functionId: "principal" }];
   if (exhibitionId || version.esquema.certificate === "grupo") {
     const groups = await pb.collection("exposiciones").getFullList<Exhibition>({ filter: pb.filter("evento = {:event} && responsable = {:id}", { event: event.id, id: registration.id }) });
     exhibition = exhibitionId ? groups.find((group) => group.id === exhibitionId) : groups.length === 1 ? groups[0] : undefined;
     if (!exhibition || exhibition.modalidad !== mode.id) return null;
-    version = await modalityVersion(exhibition.version || registration.version_formulario || mode.version_publicada);
+    version = await modalityVersion(exhibition.version || registration.version_formulario || mode.version_publicada, pb);
     if (version.esquema.certificate !== "grupo") return null;
     const links = await pb.collection("integrantes_exposicion").getFullList<ExhibitionMember>({ filter: pb.filter("exposicion = {:id}", { id: exhibition.id }), sort: "orden,id" });
-    members = await Promise.all(links.map(async (link) => ({ person: await pb.collection("inscripciones").getOne<RegistrationRecord>(link.participante), role: link.etiqueta, functionId: link.funcion })));
+    members = await Promise.all(links.map(async (link) => ({ person: link.participante === registration.id ? registration : await pb.collection("inscripciones").getOne<RegistrationRecord>(link.participante), role: link.etiqueta, functionId: link.funcion })));
     if (!members.some((m) => m.person.id === registration.id && m.functionId === "principal") || members.some((m) => m.person.evento !== event.id || m.person.modalidad !== mode.id)) return null;
   }
   if (version.modalidad !== mode.id) return null;
@@ -31,7 +31,7 @@ export async function certificateSubject(pb: PocketBase, event: EventRecord, reg
 
 export async function certificateSubjects(pb: PocketBase, event: EventRecord, registration: RegistrationRecord): Promise<CertificateSubject[]> {
   if (!registration.modalidad || registration.tipo_alta === "vinculada") return [];
-  if (registration.version_formulario && (await modalityVersion(registration.version_formulario)).esquema.certificate !== "grupo") {
+  if (registration.version_formulario && (await modalityVersion(registration.version_formulario, pb)).esquema.certificate !== "grupo") {
     const subject = await certificateSubject(pb, event, registration);
     return subject ? [subject] : [];
   }
