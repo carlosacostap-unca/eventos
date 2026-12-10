@@ -64,7 +64,8 @@ describe("esquema PocketBase", () => {
     const materials = pocketBaseSchema.find((collection) => collection.name === "materiales_evento");
     expect(materials?.viewRule).toContain('@request.auth.role = "service"');
     expect(materials?.listRule).toBe(materials?.viewRule);
-    expect(materials?.fields.find((field) => field.name === "archivo")).toMatchObject({ protected: true, required: true, maxSize: 25 * 1024 * 1024 });
+    expect(materials?.fields.find((field) => field.name === "archivo")).toMatchObject({ protected: true, required: false, maxSize: 25 * 1024 * 1024 });
+    expect(materials?.fields.find((field) => field.name === "url")).toMatchObject({ type: "url" });
     expect(materials?.fields.find((field) => field.name === "evento")).toMatchObject({ required: true, cascadeDelete: true });
   });
 

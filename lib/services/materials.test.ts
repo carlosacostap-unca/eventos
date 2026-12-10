@@ -39,6 +39,28 @@ it("descarga por inscripción acreditada del mismo evento, sin necesitar certifi
   expect(download.filename).toBe("Guía.pdf");
 });
 
+it("guarda un enlace sin archivo y usa el dominio como título opcional", async () => {
+  await uploadMaterial("event", "", " https://example.org/guia?q=1#inicio ", "admin");
+  const form = mocks.create.mock.calls[0][0] as FormData;
+  expect(Object.fromEntries(form)).toEqual({ evento: "event", titulo: "example.org", url: "https://example.org/guia?q=1#inicio" });
+  expect(mocks.audit).toHaveBeenCalledOnce();
+});
+
+it.each(["", "/relativa", "javascript:void(0)", "https://", "https://user:clave@example.org"])("rechaza un enlace inválido (%s)", async (value) => {
+  await expect(uploadMaterial("event", "Guía", value, "admin")).rejects.toMatchObject({ code: "INVALID" });
+  expect(mocks.create).not.toHaveBeenCalled();
+});
+
+it("autoriza el destino del enlace en cada apertura sin consultar el sitio externo", async () => {
+  const url = "https://example.org/recurso";
+  mocks.getOne.mockResolvedValue({ evento: "event", url });
+  await expect(getMaterialDownload("link", { registrationIds: ["registration"] })).resolves.toEqual({ url });
+  mocks.getList.mockResolvedValue({ totalItems: 0 });
+  await expect(getMaterialDownload("link", { registrationIds: ["registration"] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  expect(mocks.fetch).not.toHaveBeenCalled();
+  expect(mocks.getToken).not.toHaveBeenCalled();
+});
+
 it("rechaza ausencia, acreditación revocada o inscripción de otro evento antes de acceder al storage", async () => {
   mocks.getList.mockResolvedValue({ totalItems: 0 });
   await expect(getMaterialDownload("material", { registrationIds: ["other"] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });

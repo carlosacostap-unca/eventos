@@ -39,9 +39,10 @@ export const pocketBaseSchema = [
     fields: [
       { name: "evento", type: "relation", required: true, maxSelect: 1, collectionId: COLLECTION_IDS.eventos, cascadeDelete: true },
       { name: "titulo", type: "text", required: true, max: 160 },
-      { name: "nombre_original", type: "text", required: true, max: 255 },
-      { name: "tamano", type: "number", required: true, min: 1, max: MATERIAL_MAX_BYTES, onlyInt: true },
-      { name: "archivo", type: "file", required: true, maxSelect: 1, maxSize: MATERIAL_MAX_BYTES, protected: true },
+      { name: "nombre_original", type: "text", required: false, max: 255 },
+      { name: "tamano", type: "number", required: false, min: 0, max: MATERIAL_MAX_BYTES, onlyInt: true },
+      { name: "archivo", type: "file", required: false, maxSelect: 1, maxSize: MATERIAL_MAX_BYTES, protected: true },
+      { name: "url", type: "url" },
     ],
     indexes: ["CREATE INDEX idx_materiales_evento ON materiales_evento (evento, created)"],
   },

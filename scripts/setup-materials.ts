@@ -11,6 +11,10 @@ export async function applyMaterialsSchema(pb: PocketBase) {
   const applied = await pb.collections.getOne("materiales_evento");
   const file = applied.fields.find((field) => field.name === "archivo");
   if (!file?.protected || applied.viewRule !== schema.viewRule) throw new Error("La protección de archivos no coincide con el esquema esperado.");
+  if (!applied.fields.some((field) => field.name === "url" && field.type === "url") ||
+      applied.fields.some((field) => ["archivo", "nombre_original", "tamano"].includes(field.name) && field.required)) {
+    throw new Error("El esquema aplicado no admite materiales de tipo enlace.");
+  }
 }
 
 async function main() {

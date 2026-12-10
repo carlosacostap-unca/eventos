@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Compartir archivos de las charlas con asistentes acreditados a través del portal de certificados, conservando el acceso restringido a los eventos de su inscripción.
+Compartir archivos y enlaces de las charlas con asistentes acreditados a través del portal de certificados, conservando el acceso restringido a los eventos de su inscripción.
 
 ## Requirements
 
@@ -18,9 +18,18 @@ El sistema SHALL permitir al administrador general y a administradores asignados
 - **WHEN** el archivo está vacío, supera 25 MB o tiene una extensión no admitida
 - **THEN** el sistema rechaza la carga con un mensaje explicativo
 
+#### Scenario: Enlace como material
+- **WHEN** un administrador autorizado adjunta una URL HTTP o HTTPS válida al evento
+- **THEN** el enlace se guarda con el título indicado o, en su ausencia, con el dominio del sitio
+- **AND** la operación queda auditada
+
+#### Scenario: Apertura de enlace
+- **WHEN** un asistente elige «Abrir enlace» en Mis certificados
+- **THEN** el portal comprueba su autorización y acreditación vigente en ese evento antes de redirigirlo al destino
+
 #### Scenario: Eliminación
 - **WHEN** el administrador autorizado confirma la eliminación de un material de su evento
-- **THEN** el sistema elimina el archivo y deja de ofrecerlo a los asistentes
+- **THEN** el material deja de ofrecerse a los asistentes y, en el caso de un archivo, se elimina también del almacenamiento
 
 #### Scenario: Gestión o descarga administrativa no autorizada
 - **WHEN** un acreditador o un administrador sin asignación intenta gestionar o descargar administrativamente un material del evento

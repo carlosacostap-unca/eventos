@@ -42,3 +42,12 @@ it("no expone errores internos cuando se revoca el acceso", async () => {
   expect(response.status).toBe(404);
   expect(await response.text()).not.toContain("storage-private-token");
 });
+
+it("redirige al enlace autorizado sin cachear el destino", async () => {
+  mocks.download.mockResolvedValue({ url: "https://example.org/charla" });
+  const token = await sealCertificateAccess([], "s".repeat(32), new Date(), ["reg1"]);
+  const response = await GET(request(token), { params });
+  expect(response.status).toBe(302);
+  expect(response.headers.get("Location")).toBe("https://example.org/charla");
+  expect(response.headers.get("Cache-Control")).toContain("no-store");
+});

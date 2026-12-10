@@ -2,7 +2,7 @@ import "server-only";
 
 import type { RecordModel } from "pocketbase";
 import { DomainError } from "@/lib/domain/errors";
-import { materialFileError, type Material } from "@/lib/domain/materials";
+import { materialFileError, parseMaterialUrl, type Material } from "@/lib/domain/materials";
 import { createServicePocketBase } from "@/lib/pocketbase/client";
 import { audit } from "@/lib/services/audit";
 
@@ -13,21 +13,28 @@ export async function listMaterials(eventId: string): Promise<Material[]> {
   });
 }
 
-export async function uploadMaterial(eventId: string, title: string, file: File, adminId: string) {
-  const error = materialFileError(file);
-  if (error) throw new DomainError("INVALID", error);
-  const cleanTitle = title.trim() || file.name;
-  if (cleanTitle.length > 160 || file.name.length > 255) {
-    throw new DomainError("INVALID", "El título o el nombre del archivo es demasiado largo.");
-  }
-  const pb = await createServicePocketBase();
-  await pb.collection("eventos").getOne(eventId, { fields: "id" });
+export async function uploadMaterial(eventId: string, title: string, source: File | string, adminId: string) {
   const form = new FormData();
+  let cleanTitle = title.trim();
+  if (typeof source === "string") {
+    const url = parseMaterialUrl(source);
+    if (!url) throw new DomainError("INVALID", "Ingresá un enlace http:// o https:// válido, sin credenciales.");
+    form.set("url", url.href);
+    cleanTitle ||= url.hostname.slice(0, 160);
+  } else {
+    const error = materialFileError(source);
+    if (error) throw new DomainError("INVALID", error);
+    if (source.name.length > 255) throw new DomainError("INVALID", "El nombre del archivo es demasiado largo.");
+    form.set("nombre_original", source.name);
+    form.set("tamano", String(source.size));
+    form.set("archivo", source);
+    cleanTitle ||= source.name;
+  }
+  if (cleanTitle.length > 160) throw new DomainError("INVALID", "El título es demasiado largo.");
   form.set("evento", eventId);
   form.set("titulo", cleanTitle);
-  form.set("nombre_original", file.name);
-  form.set("tamano", String(file.size));
-  form.set("archivo", file);
+  const pb = await createServicePocketBase();
+  await pb.collection("eventos").getOne(eventId, { fields: "id" });
   const material = await pb.collection("materiales_evento").create<Material>(form);
   await audit({ adminId, action: "material.agregado", entity: "material", entityId: material.id, data: { evento: eventId } });
   return material;
@@ -53,6 +60,11 @@ export async function getMaterialDownload(materialId: string, access: { admin: t
       fields: "id",
     });
     if (!eligible.totalItems) throw new DomainError("UNAUTHORIZED", "Material no disponible.");
+  }
+  if (material.url) {
+    const url = parseMaterialUrl(material.url);
+    if (!url) throw new DomainError("INVALID", "El enlace del material no es válido.");
+    return { url: url.href };
   }
   const token = await pb.files.getToken();
   const response = await fetch(pb.files.getURL(material, material.archivo, { token }), { cache: "no-store" });

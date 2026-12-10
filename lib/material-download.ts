@@ -4,7 +4,12 @@ export const materialDownloadHeaders = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
 };
 
-export function materialDownloadResponse(download: { body: ReadableStream<Uint8Array>; filename: string }) {
+export function materialDownloadResponse(download: { url: string } | { body: ReadableStream<Uint8Array>; filename: string }) {
+  if ("url" in download) {
+    return new Response(null, { status: 302, headers: {
+      ...materialDownloadHeaders, Location: download.url, "Referrer-Policy": "no-referrer",
+    } });
+  }
   const name = download.filename.replace(/[\r\n\u0000-\u001f\u007f]/g, "");
   const encoded = encodeURIComponent(name).replace(/['()*]/g, (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase());
   return new Response(download.body, { headers: {

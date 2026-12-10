@@ -20,3 +20,12 @@ it("sube un archivo y revalida administración y portal", async () => {
   expect(mocks.upload).toHaveBeenCalledWith("event", "", expect.any(File), "admin");
   expect(mocks.revalidate).toHaveBeenCalledWith("/mis-certificados/resultados");
 });
+
+it("adjunta un enlace al evento con su título", async () => {
+  const data = new FormData();
+  data.set("tipo", "enlace");
+  data.set("url", "https://example.org/charla");
+  data.set("titulo", "Grabación");
+  expect((await uploadMaterialAction("event", {}, data)).ok).toBe(true);
+  expect(mocks.upload).toHaveBeenCalledWith("event", "Grabación", "https://example.org/charla", "admin");
+});

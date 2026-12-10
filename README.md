@@ -112,7 +112,7 @@ El acceso administrativo está en `/iniciar-sesion`. El portal público de certi
 
 ### Materiales de las charlas
 
-Cada evento tiene una pestaña **Materiales** para subir y eliminar imágenes, PDF, PowerPoint y documentos Office/OpenDocument. Se adjuntan uno por vez, con título opcional y hasta 25 MB por archivo. Los archivos se guardan en la colección `materiales_evento`, en el storage configurado en PocketBase (local o S3), con el campo de archivo protegido.
+Cada evento tiene una pestaña **Materiales** para adjuntar archivos o enlaces web HTTP/HTTPS con título opcional. En **Enlace**, pegá la URL y elegí **Adjuntar enlace**. Los asistentes acreditados pueden abrirla desde **Mis certificados**. Si omitís el título, se muestra el dominio del sitio. Los archivos admitidos son imágenes, PDF, PowerPoint y documentos Office/OpenDocument de hasta 25 MB. La colección `materiales_evento` guarda los enlaces y conserva los archivos en el storage protegido de PocketBase.
 
 Antes de desplegar esta funcionalidad, ejecutar `npm run schema:materials`. Este comando crea o actualiza únicamente la colección de materiales, sin eliminar otras colecciones ni cambiar cuentas o credenciales. El aprovisionamiento completo también incluye esta colección. El proxy del despliegue debe admitir solicitudes multipart de al menos 27 MB.
 

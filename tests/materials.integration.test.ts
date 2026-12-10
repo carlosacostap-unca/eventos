@@ -18,6 +18,7 @@ it.skipIf(process.env.RUN_INTEGRATION !== "1")("guarda material protegido y lo e
   const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
   let eventId = "";
   let materialId = "";
+  let linkId = "";
   try {
     const event = await pb.collection("eventos").create({ titulo: `Prueba materiales ${suffix}`, slug: `prueba-materiales-${suffix}`, descripcion: "Evento temporal de prueba de materiales.", inicio: "2027-01-01 12:00:00Z", fin: "2027-01-01 13:00:00Z", lugar: "Prueba", cupo: 1, estado: "borrador", certificado_asistencia: "no" });
     eventId = event.id;
@@ -28,18 +29,24 @@ it.skipIf(process.env.RUN_INTEGRATION !== "1")("guarda material protegido y lo e
     const stored = await pb.collection("materiales_evento").getOne(materialId);
     expect(stored.archivo).toBeTruthy();
     expect((await fetch(pb.files.getURL(stored, stored.archivo))).ok).toBe(false);
+    const url = "https://example.org/charla?video=1#inicio";
+    const link = await uploadMaterial(eventId, "Grabación", url, "");
+    linkId = link.id;
+    expect(link).toMatchObject({ url, archivo: "" });
     const resources = await getParticipantResources({ certificateIds: [], registrationIds: [registration.id] });
     expect(resources?.events[0].certificateId).toBeUndefined();
-    expect(resources?.events[0].materials[0].id).toBe(materialId);
+    expect(resources?.events[0].materials.map((item) => item.id)).toEqual(expect.arrayContaining([materialId, linkId]));
+    await expect(getMaterialDownload(linkId, { registrationIds: [registration.id] })).resolves.toEqual({ url });
     const download = await getMaterialDownload(materialId, { registrationIds: [registration.id] });
     expect(await new Response(download.body).text()).toBe(content);
     await expect(getMaterialDownload(materialId, { registrationIds: ["ajeno0000000001"] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await pb.collection("inscripciones").update(registration.id, { acreditado: false });
+    await expect(getMaterialDownload(linkId, { registrationIds: [registration.id] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(getMaterialDownload(materialId, { registrationIds: [registration.id] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   } finally {
     if (eventId) await pb.collection("eventos").delete(eventId);
-    if (materialId) {
-      const audits = await pb.collection("auditoria").getFullList({ filter: pb.filter('entidad = "material" && entidad_id = {:id}', { id: materialId }), fields: "id" });
+    for (const id of [materialId, linkId].filter(Boolean)) {
+      const audits = await pb.collection("auditoria").getFullList({ filter: pb.filter('entidad = "material" && entidad_id = {:id}', { id }), fields: "id" });
       for (const record of audits) await pb.collection("auditoria").delete(record.id);
     }
   }

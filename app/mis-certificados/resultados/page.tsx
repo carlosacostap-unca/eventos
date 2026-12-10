@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { CERTIFICATE_ACCESS_COOKIE, unsealParticipantAccess } from "@/lib/certificates/public-access";
 import { getServerEnv } from "@/lib/env";
 import { getParticipantResources } from "@/lib/services/participant-resources";
-import { materialSize } from "@/lib/domain/materials";
+import { MaterialListItem } from "@/components/material-list-item";
 
 export default async function CertificateResultsPage() {
   const token = (await cookies()).get(CERTIFICATE_ACCESS_COOKIE)?.value;
@@ -40,10 +40,9 @@ export default async function CertificateResultsPage() {
             </a> : <p className="muted">{event.offersCertificate ? "El certificado todavía no fue emitido." : "Este evento no entrega certificado."}</p>}
             {(event.materials.length > 0 || event.materialsRestricted) && <div className="event-materials">
               <h4>Materiales de la charla</h4>
-              {event.materials.length ? <ul className="material-list">{event.materials.map((material) => <li key={material.id}>
-                <div><strong>{material.titulo}</strong><p className="muted">{material.nombre_original} · {materialSize(material.tamano)}</p></div>
-                <a className="button button-secondary" href={`/api/materiales/${material.id}`}>Descargar material</a>
-              </li>)}</ul> : <p className="muted">Los materiales requieren tu acreditación personal en el evento.</p>}
+              {event.materials.length ? <ul className="material-list">{event.materials.map((material) =>
+                <MaterialListItem key={material.id} material={material} href={`/api/materiales/${material.id}`} />
+              )}</ul> : <p className="muted">Los materiales requieren tu acreditación personal en el evento.</p>}
             </div>}
           </article>
         ))}

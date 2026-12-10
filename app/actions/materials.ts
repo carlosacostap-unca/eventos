@@ -13,15 +13,16 @@ function refreshMaterials(eventId: string) {
 
 export async function uploadMaterialAction(eventId: string, _state: ActionState, form: FormData): Promise<ActionState> {
   const admin = await requireEventAccess(eventId);
-  const file = form.get("archivo");
-  if (!(file instanceof File)) return { message: "Seleccioná un archivo." };
+  const isLink = form.get("tipo") === "enlace";
+  const source = isLink ? String(form.get("url") ?? "") : form.get("archivo");
+  if (source === null || (!isLink && !(source instanceof File))) return { message: "Seleccioná un archivo." };
   try {
-    await uploadMaterial(eventId, String(form.get("titulo") || ""), file, admin.adminId);
+    await uploadMaterial(eventId, String(form.get("titulo") || ""), source, admin.adminId);
   } catch (error) {
-    return { message: error instanceof DomainError ? error.message : "No se pudo subir el material. Intentá nuevamente." };
+    return { message: error instanceof DomainError ? error.message : "No se pudo guardar el material. Intentá nuevamente." };
   }
   refreshMaterials(eventId);
-  return { ok: true, message: "El material se subió y está disponible para los asistentes acreditados." };
+  return { ok: true, message: "El material está disponible para los asistentes acreditados." };
 }
 
 export async function deleteMaterialAction(eventId: string, materialId: string): Promise<ActionState> {

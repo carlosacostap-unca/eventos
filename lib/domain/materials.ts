@@ -8,8 +8,16 @@ export type Material = {
   titulo: string;
   nombre_original: string;
   archivo: string;
+  url?: string;
   tamano: number;
 };
+
+export function parseMaterialUrl(value: string): URL | null {
+  const input = value.trim();
+  if (!/^https?:\/\//i.test(input) || /[\s\\]/.test(input)) return null;
+  const url = URL.parse(input);
+  return url && !url.username && !url.password ? url : null;
+}
 
 export function materialFileError(file: File): string | null {
   if (!file.size) return "Seleccioná un archivo que no esté vacío.";
